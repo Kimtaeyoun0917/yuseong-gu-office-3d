@@ -781,7 +781,7 @@ const balloons=[];
 [0xff5a7a,0x3fa7ff,0xffc21c,0x7ad15a,0xb07aff].forEach((c)=>{
   const b=new THREE.Mesh(new THREE.SphereGeometry(0.85,18,14),
     new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.3,roughness:.25}));
-  b.scale.y=1.18; b.castShadow=true; popGroup.add(b); balloons.push(b);
+  b.scale.y=1.18; b.castShadow=true; b.scale.multiplyScalar(0.88); popGroup.add(b); balloons.push(b);
 });
 /* 빛 입자 (Points) */
 const PARTICLES=90;
@@ -844,13 +844,13 @@ function drawBoard(t){
   g.textAlign='center'; g.textBaseline='middle';
   g.save();
   g.shadowColor='rgba(0,0,0,.75)'; g.shadowBlur=18; g.shadowOffsetY=8;
-  g.fillStyle='#ffd94d'; g.font='bold 78px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-  g.fillText('다함께돌봄센터', 320, 178);
-  g.fillStyle='#ffffff'; g.font='bold 66px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-  g.fillText('개소를 축하합니다!', 320, 286);
+  g.fillStyle='#ffd94d'; g.font='bold 70px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+  g.fillText('다함께돌봄센터', 300, 176);
+  g.fillStyle='#ffffff'; g.font='bold 58px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+  g.fillText('개소를 축하합니다!', 300, 282);
   g.shadowBlur=10; g.shadowOffsetY=4;
-  g.fillStyle='#8fe3ff'; g.font='bold 44px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-  g.fillText('🎊  유성구청  🎊', 320, 368);
+  g.fillStyle='#8fe3ff'; g.font='bold 42px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+  g.fillText('🎊  유성구청  🎊', 300, 362);
   g.restore();
   /* 왼쪽 풍선 그림(원근감용, 시차 적용) */
   for(let i=0;i<4;i++){
@@ -1058,7 +1058,7 @@ function setView(px,py,pz,tx,ty,tz,fov){
 }
 const VIEWS={
   start:()=>setView(-8,1.7,40, 0,10,-6, 68),
-  board:()=>setView(44,2.0,32, 25.5,9.2,-3.5, 58),
+  board:()=>setView(24,1.9,36, 26,9.2,-3, 56),
   boardClose:()=>setView(38,8,21, 25,9.0,-5, 42),
   aerial:()=>setView(92,70,100, 8,4,-14, 52),
   west:()=>setView(-50,16,36, -42,6,-10, 55),
@@ -1166,10 +1166,10 @@ function animate(){
   const cy=CORNER_ANCHOR.y+Math.sin(t*1.6)*0.7;
   ring.position.set(cx,cy,cz);
   ring.lookAt(camera.position);
-  ring.scale.setScalar(0.58+pop*0.42);
+  ring.scale.setScalar(0.52+pop*0.40);
   star.position.set(cx,cy,cz);
   star.rotation.z=t*0.9; star.rotation.y=Math.sin(t*1.4)*0.5;
-  star.scale.setScalar(0.5+pop*0.6);
+  star.scale.setScalar(0.42+pop*0.55);
   star.lookAt(camera.position); star.rotation.z=t*0.9;
   balloons.forEach((b,i)=>{
     const a=t*0.7+i*(Math.PI*2/balloons.length);
