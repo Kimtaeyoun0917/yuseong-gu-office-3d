@@ -862,46 +862,12 @@ const ledPat=(function(){ const c=document.createElement('canvas'); c.width=7; c
   g.clearRect(0,0,7,7); g.fillStyle='rgba(2,10,22,.20)'; g.fillRect(0,6,7,1); g.fillRect(6,0,1,7);
   return bg2.createPattern(c,'repeat'); })();
 
-/* 팝아웃 3D 오브젝트: 골든 링 + 별 캐릭터 + 풍선 + 빛 입자 */
-const CORNER_ANCHOR=new THREE.Vector3(BOARD.xC+Math.sin(Math.PI/4)*BOARD.R, (BOARD.yBot+BOARD.yTop)/2, BOARD.zC+Math.cos(Math.PI/4)*BOARD.R);
-const CORNER_NORMAL=new THREE.Vector3(Math.SQRT1_2,0,Math.SQRT1_2);
-const popGroup=new THREE.Group(); scene.add(popGroup);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(3.1,0.34,16,56),
-  new THREE.MeshStandardMaterial({color:0xffc21c,emissive:0xcc8800,emissiveIntensity:.85,roughness:.28,metalness:.25}));
-ring.castShadow=true; popGroup.add(ring);
-const starShape=new THREE.Shape();
-for(let i=0;i<10;i++){ const r=i%2?0.85:1.9, a=i*Math.PI/5-Math.PI/2;
-  i?starShape.lineTo(Math.cos(a)*r,Math.sin(a)*r):starShape.moveTo(Math.cos(a)*r,Math.sin(a)*r); }
-starShape.closePath();
-const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:0.7,bevelEnabled:true,bevelSize:.12,bevelThickness:.12}),
-  new THREE.MeshStandardMaterial({color:0xff5a3c,emissive:0xaa2200,emissiveIntensity:.65,roughness:.35}));
-star.castShadow=true; popGroup.add(star);
-const balloons=[];
-[0xff5a7a,0x3fa7ff,0xffc21c,0x7ad15a,0xb07aff].forEach((c)=>{
-  const b=new THREE.Mesh(new THREE.SphereGeometry(0.85,18,14),
-    new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.3,roughness:.25}));
-  b.scale.y=1.18; b.castShadow=true; b.scale.multiplyScalar(0.88); popGroup.add(b); balloons.push(b);
-});
-/* 빛 입자 (Points) */
-const PARTICLES=90;
-const pGeo=new THREE.BufferGeometry();
-const pPos=new Float32Array(PARTICLES*3);
-pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
-const pMat=new THREE.PointsMaterial({color:0xffe08a,size:0.42,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false});
-const particles=new THREE.Points(pGeo,pMat); popGroup.add(particles);
-const pSeed=Array.from({length:PARTICLES},(_,i)=>({a:Math.random()*Math.PI*2, r:2.5+Math.random()*6.5, y:(Math.random()-.35)*7, sp:.25+Math.random()*.6, ph:Math.random()*6}));
-
-/* 색종이 */
-const confetti=Array.from({length:150},()=>({
-  x:Math.random()*2120,y:Math.random()*800,s:5+Math.random()*9,
-  vy:1.2+Math.random()*2.6,vx:-0.8+Math.random()*1.6,r:Math.random()*Math.PI,
-  c:['#ff5a7a','#ffc21c','#3fa7ff','#7ad15a','#b07aff','#ff8a3c','#ffffff'][Math.floor(Math.random()*7)]
-}));
+/* 팝아웃 3D 오브젝트(골든 링·별·풍선·빛 입자)와 색종이 연출은 제거됨 — 전광판 화면만 깔끔하게 보이도록 유지 */
 
 function drawBoard(t){
   const W=boardCanvas.width, H=boardCanvas.height;
-  const xS=Math.round(W*BOARD_U.s);   // 637  (남면 끝 = 곡면 시작)
-  const xA=Math.round(W*BOARD_U.a);   // 1209 (곡면 끝 = 동면 시작)
+  const xS=Math.round(W*BOARD_U.s);   // 남면 끝 = 곡면 시작
+  const xA=Math.round(W*BOARD_U.a);   // 곡면 끝 = 동면 시작
   const g=bg2;
   g.globalAlpha=1; g.shadowBlur=0; g.shadowColor='transparent';
 
@@ -909,120 +875,34 @@ function drawBoard(t){
   const ang=Math.atan2(camera.position.x-25, camera.position.z+3.5);
   const par=THREE.MathUtils.clamp((ang-Math.PI/4)/(Math.PI/5), -1, 1);
 
-  /* 배경 */
-  let gr=g.createLinearGradient(0,0,0,H);
-  gr.addColorStop(0,'#06152d'); gr.addColorStop(.45,'#0f3f75'); gr.addColorStop(1,'#04101f');
-  g.fillStyle=gr; g.fillRect(0,0,W,H);
-  const rg=g.createRadialGradient(xA-40,360,20,xA-40,360,900);
-  rg.addColorStop(0,'rgba(70,170,255,.55)'); rg.addColorStop(.42,'rgba(40,110,200,.22)'); rg.addColorStop(1,'rgba(0,0,0,0)');
-  g.fillStyle=rg; g.fillRect(0,0,W,H);
-
-  /* 오로라 빛줄기 */
-  g.save(); g.globalCompositeOperation='lighter';
-  for(let i=0;i<5;i++){
-    const ph=t*0.32+i*1.6;
-    const x=(xS*0.3 + i*(W-xS*0.3)/5 + Math.sin(ph)*70 + par*(i+1)*14)|0;
-    const lg=g.createLinearGradient(x,0,x+200,H);
-    lg.addColorStop(0,'rgba(80,255,200,0)');
-    lg.addColorStop(.5,`rgba(90,220,255,${0.10+0.05*Math.sin(t+i)})`);
-    lg.addColorStop(1,'rgba(80,255,200,0)');
-    g.fillStyle=lg; g.beginPath(); g.moveTo(x,0); g.lineTo(x+150,0); g.lineTo(x+330,H); g.lineTo(x+140,H); g.closePath(); g.fill();
-  }
-  g.restore();
-
-  /* 원근 바닥 격자 (가상의 3D 룸 깊이감) */
-  const vpX=xA-10+par*80, vpY=400;
-  g.strokeStyle='rgba(130,205,255,.20)'; g.lineWidth=2;
-  for(let i=0;i<=18;i++){ const xb=i*W/18; g.beginPath(); g.moveTo(vpX,vpY); g.lineTo(xb,H); g.stroke(); }
-  [620,652,694,746,790].forEach(y=>{ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); });
-  /* 천장 스포트라이트 라인 */
-  g.strokeStyle='rgba(120,190,255,.18)';
-  for(let i=0;i<8;i++){ const xb=i*W/8+80; g.beginPath(); g.moveTo(vpX,vpY); g.lineTo(xb,0); g.stroke(); }
-
-  /* 왼쪽(남면) 대형 타이틀 */
-  g.textAlign='center'; g.textBaseline='middle';
-  g.save();
-  g.shadowColor='rgba(0,0,0,.75)'; g.shadowBlur=18; g.shadowOffsetY=8;
-  g.fillStyle='#ffd94d'; g.font='bold 70px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-  g.fillText('다함께돌봄센터', 300, 176);
-  g.fillStyle='#ffffff'; g.font='bold 58px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-  g.fillText('개소를 축하합니다!', 300, 282);
-  g.shadowBlur=10; g.shadowOffsetY=4;
-  g.fillStyle='#8fe3ff'; g.font='bold 42px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
-  g.fillText('🎊  유성구청  🎊', 300, 362);
-  g.restore();
-  /* 왼쪽 풍선 그림(원근감용, 시차 적용) */
-  for(let i=0;i<4;i++){
-    const bx=110+i*135+Math.sin(t*0.8+i*1.7)*14+par*(10+i*5);
-    const by=520+Math.sin(t*1.2+i*2.1)*22;
-    g.fillStyle=['#ff5a7a','#3fa7ff','#ffc21c','#7ad15a'][i];
-    g.beginPath(); g.ellipse(bx,by,30,38,0,0,Math.PI*2); g.fill();
-    g.fillStyle='rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(bx-11,by-14,9,14,-.5,0,Math.PI*2); g.fill();
-    g.strokeStyle='rgba(255,255,255,.65)'; g.lineWidth=2;
-    g.beginPath(); g.moveTo(bx,by+38); g.quadraticCurveTo(bx+10,by+70,bx-4,by+112); g.stroke();
-  }
-  /* 왼쪽 아나모픽 골든 포털 프레임 (원근 사다리꼴) */
-  g.save();
-  g.strokeStyle='rgba(255,208,74,.95)'; g.lineWidth=10; g.shadowColor='rgba(255,180,40,.8)'; g.shadowBlur=18;
-  g.beginPath(); g.moveTo(30,84); g.lineTo(608,124); g.lineTo(608,688); g.lineTo(30,726); g.closePath(); g.stroke();
-  g.lineWidth=3; g.strokeStyle='rgba(255,255,255,.55)'; g.shadowBlur=0;
-  g.beginPath(); g.moveTo(46,100); g.lineTo(592,138); g.lineTo(592,674); g.lineTo(46,710); g.closePath(); g.stroke();
-  g.restore();
-
-  /* 개소식 사진 (곡면 코너를 넘어 동면까지 이어지는 메인 스크린) */
-  const fx=650, fy=92, fw=1360, fh=560;
-  g.save();
-  g.beginPath(); g.roundRect(fx,fy,fw,fh,30); g.clip();
-  g.fillStyle='#0b2748'; g.fillRect(fx,fy,fw,fh);
+  /* 개소식 사진이 남면 → 곡면 코너 → 동면까지 전광판 가로 전체를 꽉 채움 (cover) */
+  g.fillStyle='#0b2748'; g.fillRect(0,0,W,H);
   if(ceremonyReady){
     const cycle=(t%16)/16;
-    const zoom=1.03+0.22*Math.sin(cycle*Math.PI);
+    const zoom=1.06+0.03*Math.sin(cycle*Math.PI);
     const iw=ceremonyImg.width, ih=ceremonyImg.height;
-    const base=Math.max(fw/iw,fh/ih)*zoom;
+    const base=Math.max(W/iw,H/ih)*zoom;
     const dw=iw*base, dh=ih*base;
-    const dx=fx+(fw-dw)/2 + Math.sin(t*0.3)*26 - par*34;
-    const dy=fy+(fh-dh)/2 - 4 + Math.cos(t*0.24)*8;
+    const dx=(W-dw)/2 + Math.sin(t*0.3)*10 - par*12;
+    const dy=(H-dh)/2 - 4 + Math.cos(t*0.24)*6;
     g.drawImage(ceremonyImg, dx, dy, dw, dh);
-    /* 테이프 커팅 반짝임 */
-    for(let i=0;i<8;i++){
-      const sx=fx+120+i*160+Math.sin(t*2+i)*10, sy=fy+300+Math.sin(t*3+i*1.7)*18;
-      const a=0.3+0.7*Math.abs(Math.sin(t*2.6+i*1.3));
-      g.strokeStyle=`rgba(255,240,170,${a})`; g.lineWidth=4;
-      g.beginPath(); g.moveTo(sx-18,sy); g.lineTo(sx+18,sy); g.moveTo(sx,sy-18); g.lineTo(sx,sy+18); g.stroke();
-    }
-    /* 화면 속 원근 조명 */
-    const vl=g.createLinearGradient(fx,0,fx+fw,0);
-    vl.addColorStop(0,'rgba(4,16,34,.42)'); vl.addColorStop(.2,'rgba(4,16,34,0)'); vl.addColorStop(.85,'rgba(4,16,34,0)'); vl.addColorStop(1,'rgba(4,16,34,.32)');
-    g.fillStyle=vl; g.fillRect(fx,fy,fw,fh);
   } else {
-    g.fillStyle='#cfe6f5'; g.font='bold 48px sans-serif'; g.textAlign='center'; g.fillText('다함께돌봄센터 개소식', fx+fw/2, fy+fh/2);
+    g.fillStyle='#cfe6f5'; g.font='bold 56px sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+    g.fillText('다함께돌봄센터 개소식', W/2, H/2);
   }
-  g.restore();
-  /* 3D 프레임(입체 베벨) */
-  g.lineJoin='round';
-  g.strokeStyle='rgba(6,16,32,.95)'; g.lineWidth=18; g.beginPath(); g.roundRect(fx,fy,fw,fh,30); g.stroke();
-  g.strokeStyle='rgba(255,214,90,.98)'; g.lineWidth=5; g.beginPath(); g.roundRect(fx-10,fy-10,fw+20,fh+20,36); g.stroke();
-  g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=3; g.beginPath(); g.moveTo(fx+24,fy+1); g.lineTo(fx+fw-24,fy+1); g.stroke();
-  g.strokeStyle='rgba(0,0,0,.35)'; g.lineWidth=4; g.beginPath(); g.moveTo(fx+24,fy+fh-1); g.lineTo(fx+fw-24,fy+fh-1); g.stroke();
 
-  /* 색종이 */
-  confetti.forEach(p=>{
-    p.y+=p.vy; p.x+=p.vx+Math.sin(t*2+p.r)*0.7; p.r+=0.05;
-    if(p.y>H+14){ p.y=-14; p.x=Math.random()*W; }
-    g.save(); g.translate(p.x,p.y); g.rotate(p.r);
-    g.fillStyle=p.c; g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); g.restore();
-  });
-
-  /* 자막 바 */
-  g.fillStyle='rgba(3,16,34,.88)'; g.fillRect(0,H-84,W,84);
-  g.fillStyle='#ffd94d'; g.font='bold 48px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+  /* 하단 얇은 자막 바 (사진을 가리지 않도록 얇게 + 위쪽 페이드) */
+  const barH=64;
+  const sg=g.createLinearGradient(0,H-barH-48,0,H);
+  sg.addColorStop(0,'rgba(2,12,28,0)'); sg.addColorStop(1,'rgba(2,12,28,.9)');
+  g.fillStyle=sg; g.fillRect(0,H-barH-48,W,barH+48);
+  g.fillStyle='rgba(2,12,28,.78)'; g.fillRect(0,H-barH,W,barH);
   g.textAlign='center'; g.textBaseline='middle';
-  const pulse=1+0.02*Math.sin(t*3);
-  g.save(); g.translate(W/2,H-42); g.scale(pulse,pulse);
-  g.fillText('🎉 다함께돌봄센터 개소를 축하합니다!',0,0); g.restore();
-  g.font='bold 26px "Malgun Gothic",sans-serif'; g.fillStyle='rgba(255,255,255,.55)';
-  g.textAlign='left'; g.fillText('YUSEONG-GU  ·  COMMUNITY CARE CENTER', 34, H-42);
-  g.textAlign='right'; g.fillText('유성구청', W-34, H-42);
+  g.fillStyle='#ffd94d'; g.font='bold 42px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+  g.fillText('🎉 다함께돌봄센터 개소를 축하합니다!', W/2, H-barH/2+2);
+  g.font='bold 24px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'; g.fillStyle='rgba(255,255,255,.62)';
+  g.textAlign='left'; g.fillText('YUSEONG-GU  ·  COMMUNITY CARE CENTER', 34, H-barH/2);
+  g.textAlign='right'; g.fillText('유성구청', W-34, H-barH/2);
 
   /* 곡면 코너 음영(원통 굴곡감) + 좌우 비네팅 */
   let cg=g.createLinearGradient(xS,0,xA,0);
@@ -1272,32 +1152,6 @@ function animate(){
   /* 전광판 캔버스 갱신 (20fps) */
   if(frame%3===0) drawBoard(t);
 
-  /* 팝아웃 3D 오브젝트: 코너 밖으로 튀어나왔다 들어감 */
-  const pop=0.5+0.5*Math.sin(t*0.85);
-  const out=1.6+pop*6.2;
-  const cx=CORNER_ANCHOR.x+CORNER_NORMAL.x*out, cz=CORNER_ANCHOR.z+CORNER_NORMAL.z*out;
-  const cy=CORNER_ANCHOR.y+Math.sin(t*1.6)*0.7;
-  ring.position.set(cx,cy,cz);
-  ring.lookAt(camera.position);
-  ring.scale.setScalar(0.52+pop*0.40);
-  star.position.set(cx,cy,cz);
-  star.rotation.z=t*0.9; star.rotation.y=Math.sin(t*1.4)*0.5;
-  star.scale.setScalar(0.42+pop*0.55);
-  star.lookAt(camera.position); star.rotation.z=t*0.9;
-  balloons.forEach((b,i)=>{
-    const a=t*0.7+i*(Math.PI*2/balloons.length);
-    b.position.set(cx+Math.cos(a)*(2.6+pop*2.0), cy+Math.sin(t*1.8+i*1.4)*1.3+1.0, cz+Math.sin(a)*(2.6+pop*2.0));
-  });
-  /* 빛 입자 */
-  for(let i=0;i<PARTICLES;i++){
-    const s=pSeed[i];
-    const a=s.a+t*s.sp;
-    const rr=s.r+Math.sin(t*1.3+s.ph)*0.8+pop*1.2;
-    pPos[i*3]=CORNER_ANCHOR.x+CORNER_NORMAL.x*(1.2+rr*0.6)+Math.cos(a)*0.8;
-    pPos[i*3+1]=CORNER_ANCHOR.y+s.y+Math.sin(t*1.1+s.ph)*0.9;
-    pPos[i*3+2]=CORNER_ANCHOR.z+CORNER_NORMAL.z*(1.2+rr*0.6)+Math.sin(a)*0.8;
-  }
-  pGeo.attributes.position.needsUpdate=true;
   glow.intensity=150+70*Math.sin(t*2.4);
   glow2.intensity=70+30*Math.sin(t*1.8+1);
   /* 깃발 흔들림 */
