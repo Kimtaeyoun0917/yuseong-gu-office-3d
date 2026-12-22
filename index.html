@@ -584,13 +584,20 @@ label('서관',-52,18.5,-16);
    서쪽: 회색 타일 별관 + 원형 계단탑 + 태양광 패널 · 동쪽: 하나은행 구간(천 파라펫 초록 옥상)
 ================================================================ */
 const byeolMat=new THREE.MeshStandardMaterial({map:byeolTex(41),roughness:.8});
-const byeolTileMat=new THREE.MeshStandardMaterial({map:canvasTex(512,512,(g,w,h)=>{
+const byeolTileMat=new THREE.MeshStandardMaterial({map:canvasTex(1024,512,(g,w,h)=>{
   g.fillStyle='#cfd6da'; g.fillRect(0,0,w,h);
   g.strokeStyle='rgba(120,135,145,.35)'; g.lineWidth=1.5;
   for(let x=0;x<w;x+=26){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); }
   for(let y=0;y<h;y+=20){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
   g.fillStyle='#e9e1cf';
   for(let x=0;x<w;x+=156) g.fillRect(x,0,34,h);
+  /* 4개 층 가로 띠창 (어두운 갈색 프레임 — 로드뷰 실사 기준) */
+  const fh=h/4;
+  for(let j=0;j<4;j++){
+    glassy(g,22,j*fh+fh*0.26,w-44,fh*0.46,'#7aaac2',{bar:2});
+    g.strokeStyle='rgba(46,50,54,.65)'; g.lineWidth=3;
+    for(let x=22;x<w-22;x+=64){ g.beginPath(); g.moveTo(x,j*fh+fh*0.26); g.lineTo(x,j*fh+fh*0.72); g.stroke(); }
+  }
 }),roughness:.75});
 const byeolX0=-35, byeolX1=32, byeolZS=-29.5, byeolZN=-40.5;
 const byeolCX=(byeolX0+byeolX1)/2, byeolCZ=(byeolZS+byeolZN)/2, byeolW=byeolX1-byeolX0, byeolD=byeolZS-byeolZN, byeolH=15.4;
@@ -1167,7 +1174,7 @@ const VIEWS={
   aerial:()=>setView(92,70,100, 8,4,-14, 52),
   west:()=>setView(-50,16,36, -42,6,-10, 55),
   council:()=>setView(84,12,52, 84,7,12, 55),
-  byeol:()=>setView(60,14,-10, 6,8,-35, 55),
+  byeol:()=>setView(52,12,8, 12,9,-34, 58),
   front:()=>setView(-2,1.7,30, 0,10,-6, 68),
 };
 document.getElementById('startBtn').onclick=()=>{
