@@ -618,9 +618,9 @@ plane(8.6,1.6,new THREE.MeshBasicMaterial({map:signTex('유성구청 별관',{fg
 /* 본관 서·동익동 ↔ 별관 연결 통로(골목을 건너는 유리 복도) + 동쪽 하늘다리 */
 const linkGlass=new THREE.MeshStandardMaterial({map:curtainTex(2,1,'#8cbcd0','#d7d2c4'),roughness:.6});
 box(4.2,2.3,9.5,linkGlass,-19,9.0,-24.75);
-box(4.2,2.3,9.5,linkGlass,20,9.0,-24.75);
-box(5.2,3.0,9.5,std(0xc9ccd0,0.5),25.4,11.4,-24.75);
-plane(5.0,1.1,new THREE.MeshStandardMaterial({map:curtainTex(4,1,'#8cbcd0','#c9ccd0'),roughness:.4}),25.4,11.5,byeolZS+0.41);
+box(4.2,2.3,9.5,linkGlass,18,9.0,-24.75);
+box(4.4,3.0,9.5,std(0xc9ccd0,0.5),23.2,11.4,-24.75);
+plane(4.2,1.1,new THREE.MeshStandardMaterial({map:curtainTex(4,1,'#8cbcd0','#c9ccd0'),roughness:.4}),23.2,11.5,byeolZS+0.41);
 label('별관 · 하나은행',byeolCX,19.4,byeolCZ);
 
 /* ================================================================
@@ -1160,14 +1160,14 @@ function setView(px,py,pz,tx,ty,tz,fov){
 }
 const VIEWS={
   start:()=>setView(-8,1.7,40, 0,10,-6, 68),
-  board:()=>setView(22,1.9,37, 25.2,19.4,-4.2, 58),
+  board:()=>setView(42,2,25, 25.4,19.2,-4.5, 60),
   boardClose:()=>setView(42,21.5,17, 25.3,19.7,-5.4, 44),
   boardTop:()=>setView(46,33,10, 25,18.5,-5.5, 46),
-  rear:()=>setView(2,16,-68, 0,9,-34, 55),
+  rear:()=>setView(0,24,-92, 0,9,-32, 58),
   aerial:()=>setView(92,70,100, 8,4,-14, 52),
   west:()=>setView(-50,16,36, -42,6,-10, 55),
   council:()=>setView(84,12,52, 84,7,12, 55),
-  byeol:()=>setView(40,10,-3, 4,9,-35, 60),
+  byeol:()=>setView(60,14,-10, 6,8,-35, 55),
   front:()=>setView(-2,1.7,30, 0,10,-6, 68),
 };
 document.getElementById('startBtn').onclick=()=>{
